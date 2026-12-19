@@ -4,14 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chest cracking simulator</title>
-<meta name="claude:search" content="A small puzzle game where you crack a three-digit chest combination in four attempts. After each attempt every digit turns green, orange or red. A hint button explains each move in plain words. Similar to Mastermind.">
+<meta name="description" content="A small puzzle game and solver where you crack a three-digit chest combination in four attempts. After each attempt every digit turns green, orange or red.">
+<script>try{const t=JSON.parse(localStorage.getItem('chest-sim')).theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{--bg:#e8ecea;--fg:#17211e;--box:#fff;--line:#8a9a94;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14201d;--fg:#e4ece9;--box:#20302c;--line:#5d716b}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#14201d;--fg:#e4ece9;--box:#20302c;--line:#5d716b}
+:root{--bg:#f1f2f4;--fg:#141518;--box:#fff;--line:#9ca3af;--well:#f6f7f9;--well-line:#dfe2e7;--thumb:#c4c9d1;--thumb-hi:#8c939e;--cta:#1f232b;--cta-fg:#fff;--cta-line:#1f232b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1012;--fg:#f0f2f5;--box:#181a1f;--line:#3b404a;--well:#121418;--well-line:#272b33;--thumb:#3e4450;--thumb-hi:#5d6575;--cta:#2a2f3a;--cta-fg:#f0f2f5;--cta-line:#4b5262}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1012;--fg:#f0f2f5;--box:#181a1f;--line:#3b404a;--well:#121418;--well-line:#272b33;--thumb:#3e4450;--thumb-hi:#5d6575;--cta:#2a2f3a;--cta-fg:#f0f2f5;--cta-line:#4b5262}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
 main{max-width:20rem;margin:auto;padding:1.5rem 1rem;text-align:center}
-h1{font-size:1.4rem;margin:0 0 .25rem}
+.top{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:.25rem}
+h1{font-size:1.4rem;margin:0;padding:0 2.5rem}
+#theme{position:absolute;right:0;top:50%;transform:translateY(-50%);width:2.1rem;height:2.1rem;padding:0;border-radius:50%;border:1px solid var(--well-line);display:grid;place-items:center;line-height:1}
+#theme:hover{border-color:var(--line)}
+#theme svg{width:1.05rem;height:1.05rem;display:block}
 .row{display:flex;gap:.5rem;justify-content:center;margin:.5rem 0}
 .d{width:3.5rem;height:3.5rem;border-radius:.5rem;display:grid;place-items:center;font-size:1.6rem;font-weight:700;background:var(--box);border:2px solid var(--line)}
 .g{background:#1f7a46;border-color:#1f7a46;color:#fff}
@@ -26,11 +31,25 @@ button:disabled{opacity:.35;cursor:default}
 .tabs .on{background:var(--fg);color:var(--bg)}
 .tap{cursor:pointer;border-style:dashed}
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.4rem}
-.wide{width:100%;margin-top:.5rem;background:#1f7a46;color:#fff}
-#card{background:var(--box);border-radius:1rem;padding:1rem;margin-top:.75rem;box-shadow:0 4px 16px #0002;border-top:4px solid var(--c)}
-#card b{color:var(--c);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.wide{width:100%;margin-top:.5rem;background:var(--cta);color:var(--cta-fg);border-color:var(--cta-line);font-weight:600}
+#card{background:var(--box);border-radius:1rem;padding:1rem;margin-top:.75rem;box-shadow:0 4px 16px #0003;border-top:4px solid var(--c)}
+#card>b{color:var(--c);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
 #card .d{width:2.5rem;height:2.5rem;font-size:1.2rem}
-#card p{margin:.5rem 0 0;text-align:left;font-size:.95rem}
+.note{margin:.75rem 0 0;padding-top:.65rem;border-top:1px solid var(--well-line);text-align:left;font-size:.9rem;line-height:1.45}
+.note p{margin:0}
+.note .meta{margin-top:.3rem;font-size:.84rem;opacity:.78}
+.lead{margin:0 0 .45rem;font-size:.84rem;opacity:.78}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:.35rem;font-size:.86rem;line-height:1.35}
+.rules li{display:flex;align-items:baseline;gap:.5rem}
+.rules i{width:.55rem;height:.55rem;border-radius:50%;flex:none;transform:translateY(-.06em)}
+.rules i.u{border:1.5px solid var(--line);background:transparent;box-sizing:border-box}
+.scroll{max-height:11.5rem;overflow-y:auto;overscroll-behavior:contain;margin:.6rem 0 .5rem;padding:.35rem .25rem .35rem .85rem;border:1px solid var(--well-line);border-radius:.75rem;background:var(--well)}
+.scroll::-webkit-scrollbar{width:10px}
+.scroll::-webkit-scrollbar-track{background:transparent;margin:5px 0}
+.scroll::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+.scroll::-webkit-scrollbar-thumb:hover{background:var(--thumb-hi);border:2px solid transparent;background-clip:padding-box}
+.scroll::-webkit-scrollbar-button{display:none}
+@supports not selector(::-webkit-scrollbar){.scroll{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}}
 [hidden]{display:none!important}
 .sub{margin:.25rem 0 .5rem;opacity:.85}
 .key{display:flex;justify-content:center;gap:.4rem;list-style:none;padding:0;margin:0;font-size:.8rem}
@@ -40,7 +59,10 @@ button:disabled{opacity:.35;cursor:default}
 </head>
 <body>
 <main>
+<header class="top">
 <h1>Crack the chest</h1>
+<button id="theme" type="button" aria-label="Toggle colour theme"></button>
+</header>
 <p class="sub"><b>3</b> different digits, <b>1–9</b> · <b>4</b> attempts</p>
 <ul class="key"><li><i class="g"></i>Right position</li><li><i class="o"></i>Wrong position</li><li><i class="r"></i>Not in answer</li></ul>
 <div class="tabs"><button id="play">Play</button><button id="solve">Solver</button></div>
@@ -60,32 +82,92 @@ const D=[1,2,3,4,5,6,7,8,9];
 const ALL=D.flatMap(a=>D.flatMap(b=>D.map(c=>[a,b,c]))).filter(x=>new Set(x).size===3);
 const score=(g,s)=>g.map((d,i)=>s[i]===d?'g':s.includes(d)?'o':'r').join('');
 const $=id=>document.getElementById(id);
+const list=a=>a.length<2?''+a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 let secret,tries,cur,done;
 
-let why,tag;
-const rule=()=>{const f=tries.map(t=>t.f).join('');return [f.includes('g')&&'a green digit stays in its position',f.includes('o')&&'an orange digit goes in a different position',f.includes('r')&&'a red digit is never used'].filter(Boolean).join(', ')};
+const rulesHtml=(lead,fits)=>{
+  const f=tries.map(t=>t.f).join('');
+  const tested=new Set(tries.flatMap(t=>t.g));
+  const unseen=D.filter(d=>!tested.has(d)&&fits.some(x=>x.includes(d)));
+  const items=[
+    f.includes('g')&&['g','<strong>Green</strong> stays in its spot'],
+    f.includes('o')&&['o','<strong>Orange</strong> goes where it hasn’t turned orange'],
+    f.includes('r')&&['r','<strong>Red</strong> is not used'],
+    unseen.length&&['u','<strong>Untested '+list(unseen)+'</strong> can go in any open spot']
+  ].filter(Boolean).map(([c,t])=>`<li><i class="${c}"></i><span>${t}</span></li>`).join('');
+  return `<p class="lead">${lead}</p><ul class="rules">${items}</ul>`;
+};
+
+function bestProbe(fits,n){
+  const fitKeys=new Set(fits.map(x=>x.join('')));
+  const tested=new Set(),knownRed=new Set();
+  tries.forEach(t=>t.g.forEach((d,i)=>{tested.add(d);if(t.f[i]==='r')knownRed.add(d)}));
+  let best=null,bestKey=null,bestMax=0;
+  for(const g of ALL){
+    const buckets=Object.create(null);
+    let nb=0,ss=0,maxB=0;
+    for(const s of fits){
+      const f=score(g,s);
+      const c=(buckets[f]=(buckets[f]||0)+1);
+      if(c===1)nb++;
+      if(c>maxB)maxB=c;
+    }
+    for(const k in buckets)ss+=buckets[k]*buckets[k];
+    const inFits=fitKeys.has(g.join(''))?1:0;
+    const noReds=-(knownRed.has(g[0])+knownRed.has(g[1])+knownRed.has(g[2]));
+    const untested=(!tested.has(g[0]))+(!tested.has(g[1]))+(!tested.has(g[2]));
+    const asc=-(g[0]*100+g[1]*10+g[2]);
+    const key=n===2?[nb,inFits,noReds,untested,asc]:[untested,nb,-ss,noReds,inFits,asc];
+    if(!bestKey||cmp(key,bestKey)>0){bestKey=key;best=g;bestMax=maxB}
+  }
+  return {g:best,maxB:bestMax,inFits:fitKeys.has(best.join(''))};
+}
+const cmp=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0};
+
+function explainProbe(g,fits,n,maxB,inFits){
+  const tested=new Set(),greenAt=new Map(),orangeAt=new Map();
+  tries.forEach(t=>t.g.forEach((d,i)=>{
+    tested.add(d);
+    if(t.f[i]==='g')greenAt.set(d,i);
+    else if(t.f[i]==='o'){if(!orangeAt.has(d))orangeAt.set(d,new Set());orangeAt.get(d).add(i)}
+  }));
+  const fresh=g.filter(d=>!tested.has(d));
+  const movedO=g.filter((d,i)=>orangeAt.has(d)&&!greenAt.has(d)&&!orangeAt.get(d).has(i));
+  const keptG=g.filter((d,i)=>greenAt.get(d)===i);
+  let main,sub;
+  if(fresh.length===3)main='Tests three untested digits ('+list(fresh)+').';
+  else if(movedO.length&&fresh.length)main='Moves '+list(movedO)+' to a new spot and tests '+list(fresh)+'.';
+  else if(keptG.length&&fresh.length)main='Keeps green '+list(keptG)+' in place and tests '+list(fresh)+'.';
+  else if(fresh.length)main='Tests untested '+list(fresh)+' alongside known digits.';
+  else main='Splits the '+fits.length+' remaining answers as cleanly as possible.';
+  if(n===2){
+    if(maxB===1)sub=inFits?'Could open right now — guarantees the exact answer on Try 4.':'Guarantees the exact answer on Try 4.';
+    else sub='Narrows it to at most '+maxB+' possibilities for Try 4.';
+  }else{
+    sub='Narrows down the '+fits.length+' answers still possible.';
+  }
+  return `<p>${main}</p><p class="meta">${sub}</p>`;
+}
+
 function hint(){
   const fits=ALL.filter(s=>tries.every(t=>score(t.g,s)===t.f));
   const n=tries.length;
-  tag=fits.length===1?'Certain':n===3?'Guess, 1 in '+fits.length:'Gather clues, '+fits.length+' answers still possible';
-  if(n&&fits.length===1){why='Only one answer is possible from your colours: '+rule()+'.';return fits[0]}
-  if(n===0){why='Always start with 123. It shows which of these digits are in the answer.';return [1,2,3]}
-  if(n===1&&tries[0].g.join('')==='123'){why='Now 456. After this you will have checked six of the nine digits.';return [4,5,6]}
-  if(n===3){why='Your colours leave more than one possible answer, so this is a guess. Each of these follows the rules: '+rule()+'. Pick one.';return fits[0]}
-  if(n!==2||tries[0].g.join('')!=='123'||tries[1].g.join('')!=='456'){why='You left the 123, 456 opening, so this is just an answer that agrees with all your colours.';return fits[0]}
-  const found=[];let green=false;
-  tries.forEach(t=>t.g.forEach((d,i)=>{if(t.f[i]!=='r'){found.push({d,i});if(t.f[i]==='g')green=true}}));
-  if(found.length===3){
-    why='You know all three digits, but none has turned green. Put each digit in a position different from where it turned orange.';
-    return fits.find(s=>found.every(x=>s.includes(x.d)&&s[x.i]!==x.d));
+  if(n&&fits.length===1)return {g:fits[0],tag:'Certain',color:'#2a9d5c',why:rulesHtml('Only one answer matches:',fits)};
+  if(n===0)return {g:[1,2,3],tag:'Opening move',color:'#3b82c4',why:'<p>Start with 123 to test three digits right away.</p>'};
+  if(n===3){
+    const lead=fits.length===2?'Both match — pick either:':'All '+fits.length+' match — pick one:';
+    return {g:fits[0],tag:fits.length===2?'Coin flip':'Guess, 1 in '+fits.length,color:'#e0901a',why:rulesHtml(lead,fits)};
   }
-  if(!found.length){why='All six digits turned red, so the answer is 7, 8 and 9 in some order. Enter 789 to find the order.';return [7,8,9]}
-  if(green){why='A digit is green, but you have not found all 3 digits. Enter 789: any digit that turns green or orange is in the answer.';return [7,8,9]}
-  const [a,b]=found;
-  const slot=b&&b.i!==a.i?b.i:(a.i+1)%3;
-  why=b?'Two digits turned orange ('+a.d+' and '+b.d+'), so the third digit is one of 7, 8 and 9. Put '+a.d+(b.i!==a.i?' where '+b.d+' turned orange':' in a new position (both turned orange in the same position)')+', and add 7 and 8. If neither 7 nor 8 turns green or orange, the third digit is 9.':'One digit turned orange ('+a.d+'). Move it to a new position and add 7 and 8. If both turn green or orange, they are your other two digits. If only one does, the other digit is 9.';
-  const g=[7,8];g.splice(slot,0,a.d);
-  return g;
+  if(fits.length<=2){
+    return {
+      g:fits[0],
+      tag:'2 answers left',
+      color:'#3b82c4',
+      why:`<p>Only ${fits[0].join('')} and ${fits[1].join('')} still fit.</p><p class="meta">Try ${fits[0].join('')} — if it stays locked, ${fits[1].join('')} opens it.</p>`
+    };
+  }
+  const {g,maxB,inFits}=bestProbe(fits,n);
+  return {g,tag:'Gather clues, '+fits.length+' answers left',color:'#3b82c4',why:explainProbe(g,fits,n,maxB,inFits)};
 }
 
 let undone,shown,solving=false,lights;
@@ -99,13 +181,24 @@ function card(){
   c.hidden=!(shown||solving)||won||(!solving&&over());
   const last=solving&&tries.length===3;
   if(c.hidden)return;
-  if(!fits.length){c.style.setProperty('--c','#d0463a');c.innerHTML='<b>Check the colours</b><p>No answer matches all these colours. Undo and enter them again.</p>';return}
-  let codes,text;
-  if(last){tag=fits.length===1?'Certain':'Guess, 1 in '+fits.length;codes=fits;text=(fits.length===1?'Only one answer is possible: ':'Each of these is possible: ')+rule()+'. Use it as your final attempt.'}
-  else{const g=hint();text=why;codes=tries.length===3&&fits.length>1?fits:[g]}
+  if(!fits.length){c.style.setProperty('--c','#d0463a');c.innerHTML='<b>Check the colours</b><div class="note"><p>No answer matches all these colours. Undo and enter them again.</p></div>';return}
+  let codes,note,tag,color;
+  if(last){
+    tag=fits.length===1?'Certain':fits.length===2?'Coin flip':'Guess, 1 in '+fits.length;
+    color=fits.length===1?'#2a9d5c':'#e0901a';
+    codes=fits;
+    const lead=fits.length===1?'Only one answer fits:':fits.length===2?'Both fit — pick either for Try 4:':'All '+fits.length+' fit — pick one for Try 4:';
+    note=rulesHtml(lead,fits);
+  }else{
+    const h=hint();
+    tag=h.tag;color=h.color;note=h.why;
+    codes=tries.length===3&&fits.length>1?fits:[h.g];
+  }
   const coin=codes.length===2;
-  c.style.setProperty('--c',tag==='Certain'?'#2a9d5c':tag.startsWith('Gather')?'#3b82c4':'#e0901a');
-  c.innerHTML=`<b>${coin?'Coin flip':tag}</b>`+codes.slice(0,6).map(x=>tiles(x)).join(coin?'<div>or</div>':'')+(codes.length>6?`<div>and ${codes.length-6} more</div>`:'')+`<p>${text}</p>`;
+  const rowsHtml=codes.map(x=>tiles(x)).join(coin?'<div>or</div>':'');
+  const body=codes.length>3?`<div class="scroll" tabindex="0" aria-label="All ${codes.length} possible answers">${rowsHtml}</div>`:rowsHtml;
+  c.style.setProperty('--c',color);
+  c.innerHTML=`<b>${tag}</b>${body}<div class="note">${note}</div>`;
 }
 
 function draw(){
@@ -151,6 +244,17 @@ function press(d){
 const KEY='chest-sim',saved={solving:false};
 try{Object.assign(saved,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 
+const darkMedia=matchMedia('(prefers-color-scheme:dark)');
+const isDark=()=>document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&darkMedia.matches);
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+function syncTheme(){
+  const d=isDark(),b=$('theme');
+  b.innerHTML=d?SUN:MOON;
+  b.title=b.ariaLabel=d?'Switch to light mode':'Switch to dark mode';
+}
+
 function save(){
   saved.solving=solving;
   saved[solving?'solve':'play']={secret,tries,cur,undone,shown,lights};
@@ -176,7 +280,7 @@ $('undo').onclick=()=>{undone.push(tries.pop());cur=[];shown=false;draw()};
 $('redo').onclick=()=>{tries.push(undone.pop());cur=[];shown=false;draw()};
 $('hint').onclick=()=>{shown=true;draw()};
 $('auto').onclick=()=>{
-  const fits=fitting(),g=[...(fits.length===1?fits[0]:hint())];
+  const fits=fitting(),g=[...(fits.length===1?fits[0]:hint().g)];
   cur=g;
   if(!solving)return submit(score(g,secret));
   lights=fits.length===1?['g','g','g']:['r','r','r'];draw();
@@ -185,6 +289,15 @@ $('show').onclick=()=>{$('msg').textContent='The answer is '+secret.join('')+'.'
 $('play').onclick=()=>load(false);
 $('solve').onclick=()=>load(true);
 $('new').onclick=start;
+$('theme').onclick=()=>{
+  const next=isDark()?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  saved.theme=next;
+  syncTheme();
+  save();
+};
+darkMedia.addEventListener('change',syncTheme);
+syncTheme();
 load(saved.solving);
 </script>
 </body>
